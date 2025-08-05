@@ -16,7 +16,7 @@ class Direction(Enum):
 
 class Maze_Tile:
     """
-    A Mystery Maze instance will be mainly made up of
+    A Mystery_Maze instance will be mainly made up of
     a grid of Maze_Tile instances with useful attributes.
     """
     def __init__(self, coords):
@@ -37,8 +37,8 @@ class Maze_Tile:
 
 class Mystery_Maze:
     """
-    Each game will begin with a freshly generated Mystery Maze instance.
-    A Mystery Maze is made up of a grid tiles. 
+    Each game will begin with a freshly generated Mystery_Maze instance.
+    A Mystery_Maze is made up of a grid of tiles. 
     Tiles are either part of the path or walls.
     Tiles are either revelead (have been stepped on by user) or shrouded.
 
@@ -187,7 +187,7 @@ class Game:
     Contains logic for displaying instructions, handling user input,
     and displaying the current state of the maze after every move.
 
-    Makes heavy use of the curses library (light wrapper over C's ncruses lib)
+    Makes heavy use of the curses library (light wrapper over C's ncurses lib)
     to facilitate creating terminal-based user interfaces.
     """
     def __init__(self, screen):
@@ -224,7 +224,6 @@ class Game:
         #
         # Can set custom width and height in the params as well as a 
         # a bool to toggle playing the text intro or not.
-        # TODO: Implement leveling up every time a game in completed.
         self.maze = Mystery_Maze(width,height) 
 
         # Self-explanatory attributes related to user and play
@@ -299,7 +298,7 @@ class Game:
             else:
                 time.sleep(0.05) # Standard speed.
         
-        # The prompt won't have the typing effect. We display in one go i italics.
+        # The prompt won't have the typing effect. We display in one go in italics.
         if line.prompt:
             if not types_quickly:
                 time.sleep(0.2) # But we do like our pauses.
@@ -573,7 +572,7 @@ def main():
         game = Game(stdscr)
         game.start(width=9, height=5)
     except KeyboardInterrupt:
-        pass # Clean program exit on ^C
+        pass # Clean program exit on ^C. Necessary to catch the exception and cleanup curses to avoid an ugly error message or worse.
     finally:
         curses.echo()
         curses.nocbreak()

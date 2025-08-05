@@ -29,8 +29,6 @@ through a maze from entry to exit as quickly as possible.
 
 There is no losing, only taking longer.
 
-# TODO: Document new leveling-up feature
-
 # Caution & Troubleshooting
 The game will crash if the terminal window is 
 too small (too short) to display the text and maze.
