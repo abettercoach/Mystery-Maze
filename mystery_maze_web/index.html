@@ -26,6 +26,15 @@
             <input id="player-name-input" type="text" maxlength="32" />
           </label>
 
+          <label class="mm-label">
+            Maze size
+            <select id="maze-size-select">
+              <option value="7" selected>Small (7×7)</option>
+              <option value="11">Medium (11×11)</option>
+              <option value="15">Large (15×15)</option>
+            </select>
+          </label>
+
           <button id="start-button" class="mm-button primary">
             Start
           </button>
@@ -35,6 +44,9 @@
       <!-- Main game layout -->
       <main class="mm-main">
         <section class="mm-info-panel">
+          <div class="mm-player-name">
+            Player: <span id="current-player-name">Anonymous</span>
+          </div>
           <div class="mm-timers">
             <div class="mm-timer">
               <span class="mm-timer-label">Elapsed</span>
@@ -57,6 +69,15 @@
             </div>
           </div>
 
+          <section class="mm-actions mm-actions-top">
+            <button id="next-player-button" class="mm-button">
+              Next player
+            </button>
+            <button id="new-game-button" class="mm-button ghost">
+              New maze
+            </button>
+          </section>
+
           <section class="mm-scoreboard">
             <h2 class="mm-section-title">History</h2>
             <ul id="scoreboard-list" class="mm-scoreboard-list"></ul>
@@ -68,20 +89,6 @@
 
         <section class="mm-maze-panel">
           <div id="maze-container" class="mm-maze"></div>
-
-          <div class="mm-controls-hint">
-            Use your arrow keys to move.<br />
-            <span class="mm-note">Green = path, red = wall.</span>
-          </div>
-
-          <div class="mm-actions">
-            <button id="next-player-button" class="mm-button">
-              Next player
-            </button>
-            <button id="new-game-button" class="mm-button ghost">
-              New maze
-            </button>
-          </div>
         </section>
       </main>
     </div>

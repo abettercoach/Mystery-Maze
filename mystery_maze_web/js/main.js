@@ -12,6 +12,7 @@ const DEFAULT_COUNTDOWN = 60;
 const introScreen = document.getElementById("intro-screen");
 const startButton = document.getElementById("start-button");
 const playerNameInput = document.getElementById("player-name-input");
+const mazeSizeSelect = document.getElementById("maze-size-select");
 
 const mazeContainer = document.getElementById("maze-container");
 const elapsedTimeEl = document.getElementById("elapsed-time");
@@ -24,6 +25,7 @@ const clearScoreboardButton = document.getElementById("clear-scoreboard");
 
 const nextPlayerButton = document.getElementById("next-player-button");
 const newGameButton = document.getElementById("new-game-button");
+const currentPlayerNameEl = document.getElementById("current-player-name");
 
 const SCOREBOARD_KEY = "mysteryMazeHistory";
 
@@ -49,6 +51,15 @@ function writeScoreboard(entries) {
   } catch {
     // ignore
   }
+}
+
+function getSelectedMazeSize() {
+  if (!mazeSizeSelect) {
+    return { width: 7, height: 7 };
+  }
+  const value = parseInt(mazeSizeSelect.value, 10);
+  const size = Number.isFinite(value) ? value : 7;
+  return { width: size, height: size };
 }
 
 function appendScoreboardEntry(entry) {
@@ -109,6 +120,19 @@ function buildMazeGrid() {
 
   mazeContainer.style.gridTemplateColumns = `repeat(${width}, 1fr)`;
 
+  // Scale tile size so the maze uses most of the available space
+  const viewportWidth = window.innerWidth;
+  const viewportHeight = window.innerHeight;
+  const maxMazeWidth = viewportWidth * 0.8;
+  const maxMazeHeight = viewportHeight * 0.7;
+  const tileSize = Math.floor(
+    Math.min(maxMazeWidth / width, maxMazeHeight / height)
+  );
+  mazeContainer.style.setProperty(
+    "--tile-size",
+    `${Math.max(tileSize, 24)}px`
+  );
+
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const tile = gameState.maze.grid[y][x];
@@ -136,11 +160,22 @@ function renderMazeState() {
   moveCountEl.textContent = String(gameState.moveCount);
   revealedPercentEl.textContent = `${gameState.getRevealPercent().toFixed(1)}%`;
 
+  if (currentPlayerNameEl) {
+    currentPlayerNameEl.textContent =
+      gameState.playerName && gameState.playerName.length
+        ? gameState.playerName
+        : "Anonymous";
+  }
+
   if (overtime) {
     mazeContainer.classList.add("overtime");
   } else {
     mazeContainer.classList.remove("overtime");
   }
+
+  const nowSeconds = performance.now() / 1000;
+  const lastStepIsRecent =
+    lastStep && nowSeconds - lastStep.timestamp < 0.25;
 
   for (let y = 0; y < maze.height; y++) {
     for (let x = 0; x < maze.width; x++) {
@@ -172,8 +207,16 @@ function renderMazeState() {
         classes.push("tile-player");
       }
 
-      if (lastStep && lastStep.x === x && lastStep.y === y) {
+      if (lastStepIsRecent && lastStep.x === x && lastStep.y === y) {
         classes.push(lastStep.success ? "tile-last-success" : "tile-last-fail");
+        if (lastStep.direction === Direction.NORTH)
+          classes.push("step-north");
+        else if (lastStep.direction === Direction.SOUTH)
+          classes.push("step-south");
+        else if (lastStep.direction === Direction.WEST)
+          classes.push("step-west");
+        else if (lastStep.direction === Direction.EAST)
+          classes.push("step-east");
       }
 
       el.className = classes.join(" ");
@@ -214,6 +257,11 @@ function handleArrowKey(event) {
   const active = document.activeElement;
   if (active && active.tagName === "INPUT") return;
 
+  // Ignore movement while intro overlay is visible
+  if (introScreen && introScreen.style.display !== "none") {
+    return;
+  }
+
   let direction = null;
   if (event.key === "ArrowUp") direction = Direction.NORTH;
   else if (event.key === "ArrowDown") direction = Direction.SOUTH;
@@ -234,10 +282,12 @@ function handleArrowKey(event) {
 }
 
 function init() {
+  // Initialize with default game so the background maze renders
+  const { width, height } = getSelectedMazeSize();
   const initialName = "";
   gameState = new GameState({
-    width: 7,
-    height: 7,
+    width,
+    height,
     countdownSeconds: DEFAULT_COUNTDOWN,
     playerName: initialName,
   });
@@ -247,7 +297,15 @@ function init() {
   renderMazeState();
 
   startButton.addEventListener("click", () => {
-    gameState.playerName = playerNameInput.value.trim();
+    const { width: selW, height: selH } = getSelectedMazeSize();
+    const name = playerNameInput.value.trim();
+    gameState = new GameState({
+      width: selW,
+      height: selH,
+      countdownSeconds: DEFAULT_COUNTDOWN,
+      playerName: name,
+    });
+    buildMazeGrid();
     introScreen.style.display = "none";
   });
 
@@ -260,9 +318,23 @@ function init() {
     if (!gameState.didWin && gameState.moveCount > 0) {
       finishRun(false);
     }
-    const nextName = prompt("Next player name (optional):", "") || "";
-    gameState.resetForNextPlayer(nextName.trim());
-    buildMazeGrid();
+    // Bring back intro overlay for the next player
+    if (playerNameInput) {
+      playerNameInput.value = "";
+    }
+    if (mazeSizeSelect && gameState && gameState.maze) {
+      const currentSize = String(gameState.maze.width);
+      if (
+        Array.from(mazeSizeSelect.options).some(
+          (opt) => opt.value === currentSize
+        )
+      ) {
+        mazeSizeSelect.value = currentSize;
+      }
+    }
+    if (introScreen) {
+      introScreen.style.display = "flex";
+    }
   });
 
   newGameButton.addEventListener("click", () => {

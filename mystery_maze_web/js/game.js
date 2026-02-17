@@ -23,16 +23,17 @@ export class GameState {
 
     // Stats
     this.moveCount = 0;
+    this.totalTiles = this._countTotalRevealedCandidates();
     this.revealedCount = this._countRevealedTiles();
-    this.totalTiles = this.maze.width * this.maze.height;
 
     // Timing
     this.startTimestamp = null; // seconds since epoch, set on first move
+    this.endTimestamp = null; // frozen when run ends (win)
     this.ended = false;
     this.didWin = false;
 
     // Last step info
-    this.lastStep = null; // { x, y, success }
+    this.lastStep = null; // { x, y, success, direction, timestamp }
   }
 
   resetForNextPlayer(playerName = "") {
@@ -50,11 +51,36 @@ export class GameState {
     }
   }
 
+  _isCountedTile(tile) {
+    const { x, y } = tile.coords;
+    const isBorder =
+      x === 0 ||
+      y === 0 ||
+      x === this.maze.width - 1 ||
+      y === this.maze.height - 1;
+    const isEntry =
+      x === this.maze.entry.coords.x && y === this.maze.entry.coords.y;
+    const isExit = x === this.maze.exit.coords.x && y === this.maze.exit.coords.y;
+    return !isBorder && !isEntry && !isExit;
+  }
+
+  _countTotalRevealedCandidates() {
+    let total = 0;
+    for (let y = 0; y < this.maze.height; y++) {
+      for (let x = 0; x < this.maze.width; x++) {
+        const tile = this.maze.grid[y][x];
+        if (this._isCountedTile(tile)) total++;
+      }
+    }
+    return total;
+  }
+
   _countRevealedTiles() {
     let count = 0;
     for (let y = 0; y < this.maze.height; y++) {
       for (let x = 0; x < this.maze.width; x++) {
-        if (this.maze.grid[y][x].revealed) count++;
+        const tile = this.maze.grid[y][x];
+        if (this._isCountedTile(tile) && tile.revealed) count++;
       }
     }
     return count;
@@ -68,8 +94,8 @@ export class GameState {
         overtime: false,
       };
     }
-    const now = this._nowSeconds();
-    const elapsed = Math.max(0, now - this.startTimestamp);
+    const endBase = this.endTimestamp ?? this._nowSeconds();
+    const elapsed = Math.max(0, endBase - this.startTimestamp);
     const remaining = Math.max(0, this.config.countdownSeconds - elapsed);
     const overtime = elapsed > this.config.countdownSeconds;
     return { elapsed, remaining, overtime };
@@ -108,7 +134,9 @@ export class GameState {
     } else {
       if (!destTile.revealed) {
         destTile.revealed = true;
-        this.revealedCount += 1;
+        if (this._isCountedTile(destTile)) {
+          this.revealedCount += 1;
+        }
       }
 
       if (destTile.path) {
@@ -120,7 +148,13 @@ export class GameState {
       }
     }
 
-    this.lastStep = { x: destX, y: destY, success };
+    this.lastStep = {
+      x: destX,
+      y: destY,
+      success,
+      direction,
+      timestamp: this._nowSeconds(),
+    };
 
     if (
       this.playerPos.x === this.maze.exit.coords.x &&
@@ -128,6 +162,7 @@ export class GameState {
     ) {
       this.ended = true;
       this.didWin = true;
+      this.endTimestamp = this._nowSeconds();
     }
 
     return {
