@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Mystery Maze</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="mm-header">
+        <h1 class="mm-title">Mystery Maze</h1>
+      </header>
+
+      <!-- Intro overlay -->
+      <section id="intro-screen" class="mm-intro">
+        <div class="mm-intro-card">
+          <h2>Enter the Mystery Maze</h2>
+          <p>
+            Step through a shrouded maze one move at a time. Find the hidden
+            path, avoid the walls, and race the clock.
+          </p>
+
+          <label class="mm-label">
+            Player name (optional)
+            <input id="player-name-input" type="text" maxlength="32" />
+          </label>
+
+          <button id="start-button" class="mm-button primary">
+            Start
+          </button>
+        </div>
+      </section>
+
+      <!-- Main game layout -->
+      <main class="mm-main">
+        <section class="mm-info-panel">
+          <div class="mm-timers">
+            <div class="mm-timer">
+              <span class="mm-timer-label">Elapsed</span>
+              <span id="elapsed-time" class="mm-timer-value">0.00 s</span>
+            </div>
+            <div class="mm-timer">
+              <span class="mm-timer-label">Countdown</span>
+              <span id="countdown-time" class="mm-timer-value">—</span>
+            </div>
+          </div>
+
+          <div class="mm-stats">
+            <div class="mm-stat">
+              <span class="mm-stat-label">Moves</span>
+              <span id="move-count" class="mm-stat-value">0</span>
+            </div>
+            <div class="mm-stat">
+              <span class="mm-stat-label">Revealed</span>
+              <span id="revealed-percent" class="mm-stat-value">0%</span>
+            </div>
+          </div>
+
+          <section class="mm-scoreboard">
+            <h2 class="mm-section-title">History</h2>
+            <ul id="scoreboard-list" class="mm-scoreboard-list"></ul>
+            <button id="clear-scoreboard" class="mm-button ghost">
+              Clear history
+            </button>
+          </section>
+        </section>
+
+        <section class="mm-maze-panel">
+          <div id="maze-container" class="mm-maze"></div>
+
+          <div class="mm-controls-hint">
+            Use your arrow keys to move.<br />
+            <span class="mm-note">Green = path, red = wall.</span>
+          </div>
+
+          <div class="mm-actions">
+            <button id="next-player-button" class="mm-button">
+              Next player
+            </button>
+            <button id="new-game-button" class="mm-button ghost">
+              New maze
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+  </html>
+

@@ -2,6 +2,7 @@ import curses
 import random
 import time
 from enum import Enum
+from playsound import playsound
 
 class Direction(Enum): 
     """
@@ -313,10 +314,10 @@ class Game:
         """
 
         # The main loop has the same instructions until game finish.
-        loop_line = Game_Line() 
-        loop_line.script = "You have entered the maze. How long will it take to find your way through?"
-        loop_line.prompt = "Use the arrow keys to navigate your way through the shrouded maze."
-        self.__display_line(loop_line) # Render text.
+        # loop_line = Game_Line() 
+        # loop_line.script = "You have entered the maze. How long will it take to find your way through?"
+        # loop_line.prompt = "Use the arrow keys to navigate your way through the shrouded maze."
+        # self.__display_line(loop_line) # Render text.
 
         # Reset time, so that the count begins only after the intro
         self.start_time = time.time() 
@@ -358,6 +359,8 @@ class Game:
                 self.player_position = new_position # Move user only after step displayed
                 # Note: new_position == player_position if was_success == False
 
+                self.__play_step_sound(was_success)
+
                 # Keep step displayed for a brief moment before continuing game loop
                 # When loop continues, the step will disappear and the user will be 
                 # displayed in latest position.
@@ -367,6 +370,7 @@ class Game:
             did_win = self.player_position == self.maze.exit.coords # Win condition
 
             if did_win:
+                playsound("audio/CELEBRATE.wav", False)
                 break # No need to continue game loop after win
         
         self.__display_finish()
@@ -388,7 +392,7 @@ class Game:
                 display_y = maze_anchor_y + y
 
                 # Tile-specific display logic in other function
-                self.__display_tile((display_x, display_y), tile)
+                self.__display_tile((display_x*2, display_y), tile)
 
             self.screen.addstr("\n") #newline after each row
 
@@ -416,16 +420,16 @@ class Game:
 
         if is_edge and not is_entry and not is_exit:
             # Edge tiles are solid white 
-            self.screen.addstr(screen_y, screen_x, " ", curses.color_pair(3))
+            self.screen.addstr(screen_y, screen_x, "  ", curses.color_pair(3))
         elif not tile.revealed:
             # Shrouded tiles are solid gray 
-            self.screen.addstr(screen_y, screen_x, " ", curses.color_pair(2))
+            self.screen.addstr(screen_y, screen_x, "  ", curses.color_pair(2))
         elif not tile.path:
             # Wall tiles are solid white 
-            self.screen.addstr(screen_y, screen_x, " ", curses.color_pair(3))
+            self.screen.addstr(screen_y, screen_x, "  ", curses.color_pair(3))
         else:
             # Revealed path tiles are solid black.
-            self.screen.addstr(screen_y, screen_x, " ", curses.color_pair(1))
+            self.screen.addstr(screen_y, screen_x, "  ", curses.color_pair(1))
 
     def __display_user(self):
         """Displays the current state of the user."""
@@ -439,10 +443,10 @@ class Game:
 
         curses.init_pair(4, curses.COLOR_WHITE, curses.COLOR_BLACK) # White foreground on black background
 
-        user_char = "§" # "You are here"
+        user_char = "§§" # "You are here"
 
         (x,y) = (maze_anchor_x + user_x, maze_anchor_y + user_y)
-        self.screen.addstr(y, x, user_char, curses.color_pair(4))
+        self.screen.addstr(y, x*2, user_char, curses.color_pair(4))
 
     def __display_elapsed_time(self):
         """Displays currently elapsed time."""
@@ -505,16 +509,16 @@ class Game:
         
         if direction == Direction.NORTH:
             (x, y) = (maze_anchor_x + user_x, maze_anchor_y + user_y - 1)
-            user_char = "▲"
+            user_char = "▲▲"
         elif direction == Direction.SOUTH:
             (x, y) = (maze_anchor_x + user_x, maze_anchor_y + user_y + 1)
-            user_char = "▼"
+            user_char = "▼▼"
         elif direction == Direction.WEST:
             (x, y) = (maze_anchor_x + user_x - 1, maze_anchor_y + user_y)
-            user_char = "◄"
+            user_char = "◄◄"
         elif direction == Direction.EAST:
             (x, y) = (maze_anchor_x + user_x + 1, maze_anchor_y + user_y)
-            user_char = "►"
+            user_char = "►►"
 
         # Some necessary setup for nice colors
         curses.start_color()
@@ -527,7 +531,7 @@ class Game:
         # Green for success. Red for failure.
         color_pair = curses.color_pair(6) if success else curses.color_pair(5)
         
-        self.screen.addstr(y, x, user_char, color_pair) # Let's do bold, too.
+        self.screen.addstr(y, x*2, user_char, color_pair) # Let's do bold, too.
 
     def __display_finish(self):
         """Displays the game finished screen."""
@@ -546,18 +550,32 @@ class Game:
         self.screen.nodelay(False)
         self.screen.getch() # Any character will trigger.
 
-        # Level Up! Make the next game harder with a larger maze until it's
-        # as large as the terminal screen can handle.
-        # We make sure we don't make the either the width or height
-        # dimensions too big to crash the program.
-        screen_h, screen_w = self.screen.getmaxyx() 
-        maze_screen_x, maze_screen_y = self.__maze_screen_coords
-        max_maze_w = screen_w - maze_screen_x - 5
-        max_maze_h = screen_h - maze_screen_y - 5
-        new_width = min(self.maze.width + 4, max_maze_w)
-        new_height = min(self.maze.height + 1, max_maze_h)
+        # # Level Up! Make the next game harder with a larger maze until it's
+        # # as large as the terminal screen can handle.
+        # # We make sure we don't make the either the width or height
+        # # dimensions too big to crash the program.
+        # screen_h, screen_w = self.screen.getmaxyx() 
+        # maze_screen_x, maze_screen_y = self.__maze_screen_coords
+        # max_maze_w = screen_w - maze_screen_x - 5
+        # max_maze_h = screen_h - maze_screen_y - 5
+        # new_width = min(self.maze.width + 4, max_maze_w)
+        # new_height = min(self.maze.height + 1, max_maze_h)
 
-        self.start(intro=False, width=new_width, height=new_height)
+        # self.start(intro=False, width=new_width, height=new_height)
+
+        self.start(intro=False, width=self.maze.width, height=self.maze.height)
+
+    def __play_step_sound(self, success):
+        no_sounds = ["audio/NO02.wav", "audio/NO04.wav", "audio/NO05.wav"]
+        yes_sounds = ["audio/YES01.wav", "audio/YES02.wav", "audio/YES03.wav"]
+        # celebrate_sound = "audio/CELEBRATE.wav"
+
+        if success:
+            sound = random.choice(yes_sounds)
+        else:
+            sound = random.choice(no_sounds)
+
+        playsound(sound, False)
 
 def main():
     """Start of script. All logic lies within the Game class."""
@@ -570,7 +588,7 @@ def main():
         stdscr.keypad(True)
 
         game = Game(stdscr)
-        game.start(width=9, height=5)
+        game.start(width=9, height=9, intro=False)
     except KeyboardInterrupt:
         pass # Clean program exit on ^C. Necessary to catch the exception and cleanup curses to avoid an ugly error message or worse.
     finally:

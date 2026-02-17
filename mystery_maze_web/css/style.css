@@ -1,0 +1,320 @@
+/* Mystery Maze web styles
+ * 8-bit inspired, soft palette, simple layout
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  background: radial-gradient(circle at top, #222831 0, #0f1014 60%);
+  color: #f5f7fb;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+}
+
+#app {
+  width: 100%;
+  max-width: 1100px;
+  padding: 16px;
+}
+
+.mm-header {
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.mm-title {
+  font-family: "Courier New", monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 1.6rem;
+  color: #ffdd8a;
+  text-shadow: 0 0 6px rgba(255, 221, 138, 0.5);
+}
+
+.mm-main {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) 1fr;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.mm-info-panel,
+.mm-maze-panel {
+  background: rgba(15, 16, 20, 0.9);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.mm-timers,
+.mm-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mm-timer,
+.mm-stat {
+  flex: 1;
+  background: rgba(34, 40, 49, 0.7);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.mm-timer-label,
+.mm-stat-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  opacity: 0.7;
+}
+
+.mm-timer-value,
+.mm-stat-value {
+  display: block;
+  font-family: "Courier New", monospace;
+  margin-top: 4px;
+}
+
+.mm-section-title {
+  margin: 12px 0 6px;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  opacity: 0.9;
+}
+
+.mm-scoreboard-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  font-size: 0.78rem;
+}
+
+.mm-score-row {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(34, 40, 49, 0.7);
+  margin-bottom: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mm-score-row.win {
+  border: 1px solid rgba(118, 255, 177, 0.5);
+}
+
+.mm-score-row.lose {
+  border: 1px solid rgba(255, 118, 118, 0.5);
+}
+
+.mm-score-main {
+  display: flex;
+  justify-content: space-between;
+}
+
+.mm-score-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  opacity: 0.8;
+}
+
+.mm-score-tag {
+  font-family: "Courier New", monospace;
+}
+
+.mm-maze {
+  display: inline-grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  padding: 8px;
+  background: radial-gradient(circle at top, #35475b 0, #161b22 60%);
+  border-radius: 12px;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.6);
+  margin: 8px auto;
+}
+
+.mm-tile {
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.mm-tile-inner {
+  width: 100%;
+  height: 100%;
+  transition: background-color 120ms ease-out, box-shadow 120ms ease-out,
+    transform 80ms ease-out;
+}
+
+.tile-shrouded .mm-tile-inner {
+  background: linear-gradient(145deg, #3b4452, #252b36);
+}
+
+.tile-wall .mm-tile-inner {
+  background: #f3f4f7;
+}
+
+.tile-path .mm-tile-inner {
+  background: #151820;
+}
+
+.tile-entry .mm-tile-inner,
+.tile-exit .mm-tile-inner {
+  background: #1f2633;
+  box-shadow: 0 0 6px rgba(255, 221, 138, 0.6);
+}
+
+.tile-player .mm-tile-inner::after {
+  content: "◆";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: #ffdd8a;
+  text-shadow: 0 0 6px rgba(255, 221, 138, 0.9);
+}
+
+.tile-last-success .mm-tile-inner {
+  box-shadow: 0 0 0 2px rgba(118, 255, 177, 0.8);
+}
+
+.tile-last-fail .mm-tile-inner {
+  box-shadow: 0 0 0 2px rgba(255, 118, 118, 0.9);
+}
+
+.mm-maze.overtime {
+  box-shadow: inset 0 0 12px rgba(255, 205, 120, 0.9);
+}
+
+.mm-controls-hint {
+  text-align: center;
+  font-size: 0.8rem;
+  margin-top: 4px;
+  opacity: 0.8;
+}
+
+.mm-note {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.mm-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.mm-button {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(46, 58, 70, 0.9);
+  color: #f5f7fb;
+  font-size: 0.8rem;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.mm-button.primary {
+  background: linear-gradient(135deg, #ffdd8a, #ffaf6c);
+  color: #111318;
+  border-color: rgba(255, 221, 138, 0.9);
+}
+
+.mm-button.ghost {
+  background: transparent;
+}
+
+.mm-button:hover {
+  filter: brightness(1.06);
+}
+
+.mm-intro {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at top, rgba(12, 16, 24, 0.96), #020308);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.mm-intro-card {
+  width: min(420px, 90vw);
+  background: rgba(10, 11, 16, 0.96);
+  border-radius: 16px;
+  padding: 20px 22px 18px;
+  box-shadow: 0 26px 40px rgba(0, 0, 0, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mm-intro-card h2 {
+  margin-top: 0;
+  margin-bottom: 6px;
+  font-size: 1.2rem;
+}
+
+.mm-intro-card p {
+  font-size: 0.86rem;
+  line-height: 1.4;
+  opacity: 0.85;
+}
+
+.mm-label {
+  display: block;
+  font-size: 0.78rem;
+  margin: 12px 0 10px;
+}
+
+.mm-label input {
+  margin-top: 4px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(17, 20, 28, 0.98);
+  color: #f5f7fb;
+}
+
+.mm-intro-card .mm-button {
+  width: 100%;
+  margin-top: 4px;
+}
+
+@media (max-width: 860px) {
+  .mm-main {
+    grid-template-columns: 1fr;
+  }
+
+  .mm-maze-panel {
+    order: -1;
+  }
+}
+
